@@ -23,6 +23,6 @@
     "problem": "When an operator cancels a bus a few hours before departure, the passenger gets a refund alert, but no other bus is offered and Help sits behind an OTP login.",
     "evidence": "Last-minute operator cancellations are the top complaint theme in redBus reviews, and the phone walk-through found nothing in the app about what happens when the operator cancels.",
     "solution": "One rescue screen: what happened, the refund, and 3 ranked buses from the same boarding area, with the refund applied to the new fare.",
-    "tryFirst": "Tap the top bus inside the phone, then the red button to book it."
+    "tryFirst": "Tap \"Guide me\" at the top for a step-by-step tour. Or: tap the top bus inside the phone, then the red button to book it."
   }
 }

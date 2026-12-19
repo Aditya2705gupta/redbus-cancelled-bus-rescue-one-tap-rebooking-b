@@ -202,6 +202,7 @@
     <h1>Cancelled bus rescue: one-tap rebooking before the passenger leaves</h1>
     <span class="theme">Dark theme <button class="switch" id="themetoggle" role="switch" aria-checked="true" aria-label="Dark theme"><span class="knob"></span></button></span>
     <button class="btn" id="about">About</button>
+    <button class="btn btn-accent" id="g-start">Guide me</button>
   </header>
 
   <section class="story" aria-label="The problem and the fix">
@@ -495,6 +496,26 @@
       });
       document.querySelectorAll(".team input").forEach((i) => (i.oninput = recompute));
       recompute();
+    });
+  </script>
+  <script src="guide.js"></script>
+  <script>
+    // Step-by-step guide ("Prototype page layout" item 8): rings the next thing to tap.
+    const winNow = () => document.querySelector("input[name=win]:checked")?.value;
+    Guide.init({
+      reset: () => {
+        showView("cust"); $("m-new").checked = true; mode = "new"; showExample(+$("pick").value);
+        $("w12").checked = true; $("w12").dispatchEvent(new Event("change", { bubbles: true }));
+      },
+      steps: [
+        { el: "#screen .bus", text: "Tap the top bus in the phone", why: "The operator cancelled your bus. With the fix, the alert already lists buses leaving soon from your boarding area.", done: () => step === "confirm" || step === "booked" },
+        { el: "#screen .btn-accent", text: "Tap the red button to book", why: "The refund is already counted, so you pay only the difference, if any.", done: () => step === "booked" },
+        { el: "label[for=m-today]", text: "Now tap \"Today's app\" to compare", why: "The same cancellation in the app as it works today.", done: () => mode === "today" },
+        { el: "#screen .btn", text: "Tap \"Get help\"", why: "See what a stranded passenger meets next today.", done: () => mode === "today" && step !== "start" },
+        { el: "#viewtoggle", text: "Flip this switch to the redBus team view", why: "The numbers behind the idea.", done: () => !$("team").hidden },
+        { el: "label[for=w6]", text: "Tap \"6 h\"", why: "Offer the rescue only for late cancellations, and see how the numbers change.", done: () => winNow() !== "12" },
+        { el: ".verify", text: "Every number links to its SQL and CSV here", why: "That's the whole prototype. Tap \"Guide me\" any time to go again.", finish: true },
+      ],
     });
   </script>
 </body>
