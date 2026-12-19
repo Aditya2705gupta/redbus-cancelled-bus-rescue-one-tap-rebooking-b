@@ -3,7 +3,7 @@
 An independent project on **redBus**, built with public information by Aditya Gupta, B.Tech, NSUT.
 It is not affiliated with or endorsed by redBus.
 
-**Live prototype:** {{LIVE_URL}}  ·  **Deck:** [report/report.pdf](report/report.pdf)
+**Live prototype:** https://redbus-cancelled-bus-rescue-one-tap.vercel.app  ·  **Deck:** [report/report.pdf](report/report.pdf)
 
 > Synthetic data: 5,712 bus departures on 5 routes over 8 weeks, generated to a fixed seed and shaped to the
 > phone walk-through and public review themes. Findings are illustrative, not redBus's real numbers.
