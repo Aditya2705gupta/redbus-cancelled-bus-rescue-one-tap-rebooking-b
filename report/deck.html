@@ -7,37 +7,188 @@
     /* Product deck: 16:9 landscape slides, one point per slide. check.sh prints it to report/report.pdf. */
     @page { size: 13.333in 7.5in; margin: 0; }
     * { box-sizing: border-box; }
-    body { margin: 0; font: 20px/1.4 Helvetica, Arial, sans-serif; color: #1c1e21; }
+    body { margin: 0; font: 20px/1.4 Helvetica, Arial, sans-serif; color: #1d1f22; }
     section { width: 13.333in; height: 7.5in; padding: 0.7in 0.8in; page-break-after: always; overflow: hidden;
               display: flex; flex-direction: column; gap: 0.25in; }
     section:last-child { page-break-after: auto; }
     h1 { font-size: 40px; margin: 0; line-height: 1.15; }
-    h2 { font-size: 30px; margin: 0; line-height: 1.2; }   /* the slide's point, as a full sentence */
-    .sub { color: #65676b; font-size: 18px; }
+    h2 { font-size: 30px; margin: 0; line-height: 1.2; }
+    .sub { color: #5b5f66; font-size: 18px; margin: 0; }
     .cols { display: flex; gap: 0.5in; flex: 1; min-height: 0; }
     .cols > * { flex: 1; min-width: 0; }
-    img { max-width: 100%; max-height: 4.6in; object-fit: contain; border: 1px solid #e4e6eb; border-radius: 8px; }
-    blockquote { margin: 0; padding-left: 16px; border-left: 3px solid #0866ff; color: #444; }
-    table { border-collapse: collapse; font-size: 17px; }
-    th, td { border-bottom: 1px solid #e4e6eb; padding: 6px 12px; text-align: left; }
-    footer { margin-top: auto; font-size: 13px; color: #65676b; }
+    .shots { display: flex; gap: 0.35in; flex: 1; min-height: 0; }
+    .shots figure { margin: 0; flex: 1; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+    .shots img { height: 4.1in; width: 100%; object-fit: cover; object-position: top; border: 1px solid #dcdcd8; border-radius: 8px; }
+    .shots figcaption { font-size: 16px; color: #33363b; }
+    img.proto { width: 100%; height: 4.7in; object-fit: cover; object-position: top; border: 1px solid #dcdcd8; border-radius: 8px; }
+    blockquote { margin: 0 0 22px; padding-left: 16px; border-left: 3px solid #d84e55; color: #333; font-size: 24px; }
+    blockquote cite { display: block; font-size: 15px; color: #5b5f66; font-style: normal; margin-top: 6px; }
+    table { border-collapse: collapse; font-size: 18px; }
+    th, td { border-bottom: 1px solid #dcdcd8; padding: 7px 14px; text-align: left; vertical-align: top; }
+    td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+    footer { margin-top: auto; font-size: 13px; color: #5b5f66; }
+    .big { font-size: 64px; font-weight: 700; line-height: 1; margin: 0 0 8px; }
+    .bars { display: grid; grid-template-columns: 2.2in 1fr 1.6in; gap: 12px 14px; align-items: center; font-size: 19px; }
+    .bars .b { height: 28px; background: #4a4f57; border-radius: 0 4px 4px 0; }
+    .bars .b.hot { background: #d84e55; }
+    .bars .b.ok { background: #1e7a3d; }
+    .bars .v { font-variant-numeric: tabular-nums; }
+    ol.why { margin: 0; padding-left: 26px; } ol.why li { margin-bottom: 14px; }
+    ol.why small { display: block; color: #5b5f66; font-size: 15px; }
+    .mock { border: 1px solid #dcdcd8; border-radius: 18px; padding: 20px; font-size: 17px; }
+    .mock h3 { margin: 0 0 8px; font-size: 21px; }
+    .mock .e { background: #fbe9e9; color: #a32020; padding: 10px 12px; border-radius: 8px; margin: 8px 0; }
+    .mock .bus { border: 1px solid #dcdcd8; border-radius: 10px; padding: 8px 12px; margin-top: 8px; display: flex; justify-content: space-between; }
+    .tag { font-size: 14px; border-radius: 4px; padding: 1px 6px; background: #eef1f5; margin-left: 6px; }
+    .tag.w { background: #fdf1dc; color: #8a5300; }
+    .tag.g { background: #e5f3ea; color: #1e7a3d; }
   </style>
 </head>
 <body>
-  <!-- 10–12 slides. Headline = the point. Few words, one real screen or one chart per slide. -->
   <section>
-    <h1>Cancelled bus rescue: one-tap rebooking before the passenger leaves</h1>
-    <p class="sub">An independent product case study on RedBus by Aditya Gupta, NSUT.</p>
-    <footer>Not affiliated with or endorsed by RedBus.</footer>
+    <h1>When the operator cancels late, keep the passenger on redBus</h1>
+    <p class="sub">A rescue screen that offers 3 nearby buses, with the refund applied, the moment a cancellation lands.<br>
+      An independent product case study on redBus by Aditya Gupta, B.Tech, NSUT.</p>
+    <footer>Not affiliated with or endorsed by redBus. Sizing uses 5,712 synthetic departures, not redBus data. Screens are from a
+      logged-out phone walk-through on 19 Dec 2026.</footer>
   </section>
-  <section><h2>REPLACE: the problem, in one sentence</h2></section>
-  <section><h2>REPLACE: who feels it</h2><!-- 2–3 real review quotes from RESEARCH.md, with sources --></section>
-  <section><h2>REPLACE: where it happens in the journey</h2><!-- real screens from report/screens/ --></section>
-  <section><h2>REPLACE: the root cause</h2><!-- the why chain, with evidence --></section>
-  <section><h2>REPLACE: the fix</h2><!-- one feature to add, change or remove; before and after --></section>
-  <section><h2>REPLACE: try the prototype</h2><!-- screenshot + live link --></section>
-  <section><h2>REPLACE: how we know it worked</h2><!-- success metric, guardrail, A/B plan, sizing from the code --></section>
-  <section><h2>REPLACE: risks and trade-offs</h2></section>
-  <section><h2>REPLACE: what I'd do next</h2><!-- and how I used AI, and how I checked it --></section>
+
+  <section>
+    <h2>redBus sells the ticket, but the worst reviews start after booking, when the operator cancels</h2>
+    <div class="cols">
+      <div><p class="big">141.5 M</p><p>tickets sold in FY26, about 70% of India's online bus ticketing. Even a small
+        cancellation rate strands a lot of people.</p></div>
+      <div><p class="big">Top</p><p>complaint theme: last-minute operator cancellations, buses not showing up, slow or disputed
+        refunds, and being passed between redBus and the operator.</p></div>
+    </div>
+    <footer>Sources: CapitalVia and IIDE (scale and share); Top5India, Vouchmeter and App Store reviews (complaint themes), all via RESEARCH.md.</footer>
+  </section>
+
+  <section>
+    <h2>The passenger doesn't care whose fault it is: they are at the boarding point with no plan B</h2>
+    <div>
+      <blockquote>"Almost every time I book a bus through the app, it ends up getting cancelled at the last minute — sometimes just
+        hours before departure."<cite>App Store review (apps.apple.com/us/app/733712604)</cite></blockquote>
+      <blockquote>"They tell you a location and it's really another one, or it's a different [bus] than it says"
+        <cite>App Store review (apps.apple.com/us/app/733712604)</cite></blockquote>
+      <p class="sub">In my walk-through, reaching any support contact took 7 taps after checkout, past two OTP login walls.</p>
+    </div>
+    <footer>Reviewer names left out. Quotes via RESEARCH.md; tap count from research/teardown.md.</footer>
+  </section>
+
+  <section>
+    <h2>Nothing in the journey covers the operator cancelling, and Help starts with a login</h2>
+    <div class="shots">
+      <figure><img src="screens/10_results_scroll.png" alt="Results list with ratings and on-time badges"><figcaption>Results: ratings and "On Time",
+        but no sign of how often an operator cancels.</figcaption></figure>
+      <figure><img src="screens/17_cancel_policy.png" alt="Cancellation policy table"><figcaption>Policy: five rows about the passenger
+        cancelling. Nothing about the operator cancelling.</figcaption></figure>
+      <figure><img src="screens/27_help.png" alt="Help tab asking for a mobile number and OTP"><figcaption>Help tab: an OTP login wall
+        before any help or "my bus was cancelled" option.</figcaption></figure>
+    </div>
+    <footer>redBus Android app, logged out, Delhi to Jaipur, 19 Dec 2026. Full walk in research/teardown.md.</footer>
+  </section>
+
+  <section>
+    <h2>Root cause: the app treats an operator cancellation as a refund, not as a passenger who still needs a bus</h2>
+    <ol class="why">
+      <li>The stranded passenger leaves without rebooking.<small>In the sample, only 11.0% of passengers on late cancellations rebook on redBus within 2 hours.</small></li>
+      <li>Why? Finding another bus means starting over.<small>Help asks for an OTP first (27_help); booking again is a fresh search and a fresh payment.</small></li>
+      <li>Why? The cancellation flow ends at "refund initiated".<small>The policy and the ₹50 Free Cancellation add-on cover only the passenger cancelling (17_cancel_policy, 24_checkout_addons).</small></li>
+      <li>Why? The refund and the inventory live in different places.<small>Other buses with seats on the same route that night are in search, not in the cancellation message.</small></li>
+      <li>So the fix is to bring the inventory to the cancellation.<small>No new supply needed: the alternatives are buses redBus already lists.</small></li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Two in three stranded passengers hear less than 12 hours before departure, and they rebook least</h2>
+    <div class="bars">
+      <div>0 to 3 h notice</div><div class="b hot" style="width:100%"></div><div class="v">701 stranded, 9.0%</div>
+      <div>3 to 6 h</div><div class="b hot" style="width:54.5%"></div><div class="v">382 stranded, 8.6%</div>
+      <div>6 to 12 h</div><div class="b hot" style="width:36.9%"></div><div class="v">259 stranded, 18.5%</div>
+      <div>Over 12 h</div><div class="b" style="width:91.0%"></div><div class="v">638 stranded, 30.4%</div>
+    </div>
+    <p class="sub">Bars: passengers on operator-cancelled buses, by hours of notice. Percent: rebooked on redBus within 2 hours today.
+      1,342 of 1,980 stranded passengers (67.8%) had 12 hours or less.</p>
+    <footer>Synthetic: 5,712 departures on 5 routes over 8 weeks, 67 cancelled by the operator. Notice and rebooking rates are my
+      assumptions. Query cancellations_by_notice in sql/queries.sql.</footer>
+  </section>
+
+  <section>
+    <h2>The fix: one screen that says what happened, shows the refund, and offers 3 ranked buses</h2>
+    <div class="cols">
+      <div class="mock"><p class="sub">Today</p><h3>Booking cancelled</h3>
+        <p class="e">Your bus has been cancelled by the operator. Refund has been initiated.</p>
+        <p>Get help, then an OTP login. No other bus is offered.</p></div>
+      <div class="mock"><p class="sub">Rescue screen</p><h3>Your 21:30 bus was cancelled by the operator</h3>
+        <div>Full refund ₹841. Use it on a bus below, or get it back.</div>
+        <div class="bus"><span>21:00 Anand Vihar, Sleeper <span class="tag g">Same boarding area</span></span><b>₹97 more</b></div>
+        <div class="bus"><span>21:30 Anand Vihar, Seater <span class="tag g">Same boarding area</span></span><b>₹389 less</b></div>
+        <div class="bus"><span>23:15 Kashmere Gate, Sleeper</span><b>₹141 less</b></div>
+        <p style="margin:10px 0 0">Tap one: the refund is applied, the balance shown, then book.</p></div>
+    </div>
+    <footer>Ranking: same boarding area +3, same seat type +1.5, on-time %, minus departure gap, extra fare and a rising-cancellation
+      penalty. Only buses the passenger can reach (30+ minutes after the alert). Delhi-Jaipur sample from rescue.py.</footer>
+  </section>
+
+  <section>
+    <h2>The prototype: today's alert vs the rescue screen, and a team view that sizes the rule</h2>
+    <img class="proto" src="screens/prototype.png" alt="Prototype at desktop width: flowchart, customer view with the rescue screen in a phone mock">
+    <footer>Live link in the README. Try: tap the top bus, then the red button; switch to "Today's app"; in the team view, change the
+      notice window and take-up.</footer>
+  </section>
+
+  <section>
+    <h2>In the sample, 2-hour rebooking on eligible cancellations rises from 11.0% to 39.8%</h2>
+    <div class="bars">
+      <div>Today</div><div class="b" style="width:27.6%"></div><div class="v">11.0%</div>
+      <div>With rescue</div><div class="b ok" style="width:100%"></div><div class="v">39.8%</div>
+    </div>
+    <table>
+      <tr><th>Eligible</th><td>Cancelled 12 h or less before departure, 3+ other buses with seats: 41 of 67 trips, 1,231 of 1,980 passengers (62.2%)</td></tr>
+      <tr><th>Assumption</th><td>40% of passengers shown 3 good buses book one; seats left on those buses cap it</td></tr>
+      <tr><th>At redBus scale</th><td>About 3.0 lakh tickets a year kept, if the sample's 1.19% stranded share held across 141.5 M tickets</td></tr>
+    </table>
+    <footer>Every input is a synthetic assumption, so treat 39.8% as what the rule could do, not a forecast. rescue.py; the team view slider changes the take-up.</footer>
+  </section>
+
+  <section>
+    <h2>Success is 2-hour rebooking on redBus; second cancellations and refund complaints must not rise</h2>
+    <table>
+      <tr><th>Success metric</th><td>Share of passengers on eligible cancellations who rebook on redBus within 2 hours</td></tr>
+      <tr><th>Guardrails</th><td>Rescued passengers whose new bus is also cancelled; refund complaints and support contacts per cancellation</td></tr>
+      <tr><th>A/B test</th><td>Randomise by cancelled trip, so everyone on one bus sees the same version: rescue screen vs today's alert</td></tr>
+      <tr><th>Size and length</th><td>735 passengers per arm (about 25 cancelled trips) to see +5 points from 11.0%; run at least 2 weeks for weekday and weekend nights</td></tr>
+      <tr><th>Decision</th><td>Ship if 2-hour rebooking rises by 5+ points and both guardrails hold; read 0 to 3 h notice separately</td></tr>
+    </table>
+    <footer>Sample size: two proportions, alpha 0.05, power 0.8 (rescue.py). Randomising by trip clusters passengers, so the real test needs more trips than this.</footer>
+  </section>
+
+  <section>
+    <h2>The trade-off: a slightly worse bus now beats a perfect bus after the passenger has left</h2>
+    <table>
+      <tr><th>Risk</th><th>What I'd do</th></tr>
+      <tr><td>Rebooking onto an operator that also cancels</td><td>Rank operators with rising cancellations lower and show a warning badge (3 flagged in the sample)</td></tr>
+      <tr><td>Many passengers race for a few seats</td><td>Show seats left; seats cap the sizing; hold a seat for a few minutes while the passenger decides</td></tr>
+      <tr><td>Passenger reads the offer as an upsell</td><td>Refund comes first on the screen; "Just refund me" is always one tap</td></tr>
+      <tr><td>Operator blames the passenger for the rebooking cost</td><td>Show the balance before booking; who pays it is a policy call for post-booking and operator teams</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>Next: run the same queries on real cancellations, then test the screen on one route</h2>
+    <div class="cols">
+      <div><p><b>Next</b></p><ol class="why">
+        <li>Load real operator cancellations into trips and rerun the six queries.</li>
+        <li>Check how many late cancellations really have 3+ buses with seats.</li>
+        <li>Pilot on one busy route, then the A/B test.</li>
+        <li>Later: learn the ranking weights from which buses passengers pick.</li></ol></div>
+      <div><p><b>How I used AI</b></p><p>Claude drafted the data generator, SQL, ranking code, prototype and this deck. I checked
+        that the SQL and Python count the same alternatives for every cancelled trip (a test), and wrote three hand-made test cases for the
+        ranking. One correction: the first A/B size was 35 passengers per arm, because it was sized for the assumed lift. I resized it
+        for the smallest lift worth shipping (+5 points), which gives 735.</p></div>
+    </div>
+    <footer>The same rescue fits any marketplace that doesn't run the supply: flights, hotels, experiences. Only the inventory and copy change.</footer>
+  </section>
 </body>
 </html>

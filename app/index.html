@@ -1,33 +1,186 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>Cancelled bus rescue: one-tap rebooking before the passenger leaves</title>
   <style>
-    :root { --page: #f0f2f5; --panel: #fff; --text: #1c1e21; --text-2: #65676b; --line: #e4e6eb; --blue: #0866ff; }
+    :root {
+      --page: #f4f4f6; --panel: #fff; --text: #1c1c1c; --text-2: #5d6168; --line: #e1e2e6;
+      /* customer side: bus-app red on white; team side: neutral slate internal tool */
+      --red: #d84e55; --red-ink: #b8323a; --red-bg: #fbeced; --accent-ink: #fff;
+      --slate: #2c3440; --slate-bg: #eef1f5; --panel-line: #d5dbe3;
+      --amber: #8a5300; --amber-bg: #fdf1dc; --green: #1d7a46; --green-bg: #e5f3ea; --blue: #1f5fae; --blue-bg: #e7effa;
+      --howto-bg: #fff8e6; --howto-line: #f0d48a; --track: #e9eaee; --track-off: #c3cad3; --frame: #1c1c1c; --screen: #f6f6f8;
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --page: #121316; --panel: #1d1f24; --text: #e8e8ea; --text-2: #a9acb3; --line: #34363d;
+      --red-ink: #ff8a90; --red-bg: #3a1b1e; --slate: #0b0d11; --slate-bg: #17191e; --panel-line: #2b2e35;
+      --amber: #f0c274; --amber-bg: #33280f; --green: #62cc8b; --green-bg: #17301f; --blue: #8db8f0; --blue-bg: #18263a;
+      --howto-bg: #2f2711; --howto-line: #6b5520; --track: #2a2d33; --track-off: #3a3d45; --frame: #000; --screen: #16181c;
+    }
     * { box-sizing: border-box; }
-    body { font: 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; color: var(--text); background: var(--page); }
-    header, main, footer { max-width: 960px; margin: 0 auto; padding: 0 20px; }
-    header { display: flex; align-items: center; gap: 12px; padding-top: 24px; }
-    h1 { font-size: 22px; margin: 0; flex: 1; }
-    .panel { background: var(--panel); border-radius: 8px; box-shadow: 0 1px 2px rgba(0,0,0,.12); padding: 20px; margin: 16px 0; }
-    .btn { border: 0; border-radius: 6px; padding: 8px 12px; font: 600 14px system-ui, sans-serif; background: var(--line); cursor: pointer; }
-    .btn-blue { background: var(--blue); color: #fff; }
-    footer { color: var(--text-2); font-size: 13px; padding-bottom: 32px; }
-    dialog { border: 0; border-radius: 10px; padding: 24px; width: min(440px, calc(100vw - 32px)); max-width: none; box-sizing: border-box; box-shadow: 0 8px 30px rgba(0,0,0,.2); }
+    body { font: 15px/1.45 "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; margin: 0; color: var(--text); background: var(--page); }
+    header, main, footer, .story, .switchbar, .live { max-width: 1120px; margin-left: auto; margin-right: auto; padding: 0 20px; }
+    header { display: flex; align-items: center; gap: 12px; padding-top: 22px; }
+    h1 { font-size: 21px; margin: 0; flex: 1; }
+    h2 { font-size: 16px; margin: 0 0 10px; }
+    .btn { border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; font: 600 14px/1.2 inherit; font-family: inherit; background: var(--panel); color: var(--text); cursor: pointer; }
+    .btn-accent { background: var(--red); border-color: var(--red); color: var(--accent-ink); }
+    .muted { color: var(--text-2); font-size: 13px; }
+    :focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+    footer { color: var(--text-2); font-size: 13px; padding-top: 20px; padding-bottom: 32px; }
+
+    /* flowchart */
+    .story { margin-top: 14px; }
+    .story-in { background: var(--panel); border: 1px solid var(--line); border-top: 4px solid var(--red); border-radius: 10px; padding: 14px 18px; display: flex; flex-direction: column; gap: 10px; }
+    .flow-row { display: flex; align-items: center; gap: 12px; }
+    .flow-label { flex: none; width: 52px; font-size: 13px; font-weight: 700; color: var(--red-ink); }
+    .flow-label.fix { color: var(--green); }
+    .flow { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 0; }
+    .flow li { position: relative; font-size: 13px; padding: 5px 10px; border-radius: 999px; background: var(--slate-bg); }
+    .flow li + li { margin-left: 22px; }
+    .flow li + li::before { content: "→"; position: absolute; left: -17px; color: var(--text-2); }
+    .flow .bad { background: var(--red-bg); color: var(--red-ink); }
+    .flow .new { background: var(--red); color: #fff; font-weight: 600; }
+    .flow .good { background: var(--green-bg); color: var(--green); font-weight: 600; }
+    .flow-note { margin: 0; font-size: 13px; color: var(--text-2); }
+
+    /* view and theme switches */
+    .switchbar { margin-top: 18px; }
+    .viewswitch { display: inline-flex; align-items: center; gap: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 8px 16px; }
+    .viewswitch .side { font-weight: 700; font-size: 15px; color: var(--text-2); cursor: pointer; user-select: none; }
+    .viewswitch .side-c.on { color: var(--red-ink); }
+    .viewswitch .side-t.on { color: var(--text); }
+    .switch { position: relative; width: 56px; height: 30px; flex: none; border: 0; border-radius: 999px; background: var(--red); cursor: pointer; padding: 0; }
+    .switch[aria-checked="true"] { background: var(--slate); box-shadow: inset 0 0 0 1px var(--track-off); }
+    .switch .knob { position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+    .switch[aria-checked="true"] .knob { transform: translateX(26px); }
+    .theme { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--text-2); }
+    .theme .switch { width: 44px; height: 24px; background: var(--track-off); }
+    .theme .switch .knob { width: 18px; height: 18px; }
+    .theme .switch[aria-checked="true"] { background: var(--red); box-shadow: none; }
+    .theme .switch[aria-checked="true"] .knob { transform: translateX(20px); }
+    @media (prefers-reduced-motion: no-preference) { .switch, .switch .knob { transition: all .2s; } }
+    .live { margin-top: 14px; font-size: 14px; display: flex; align-items: center; gap: 8px; }
+    .live b { white-space: nowrap; color: var(--green); }
+    .live-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #1fa34a; }
+    @media (prefers-reduced-motion: no-preference) { .live-dot { animation: live 1.6s ease-out infinite; } }
+    @keyframes live { 0% { box-shadow: 0 0 0 0 rgba(31,163,74,.5); } 100% { box-shadow: 0 0 0 8px rgba(31,163,74,0); } }
+
+    main { margin-top: 10px; }
+    .side-tag { display: inline-block; font-size: 13px; font-weight: 700; border-radius: 999px; padding: 4px 10px; margin-bottom: 8px; }
+    .cust { background: var(--panel); border: 2px solid var(--red-bg); border-radius: 16px; padding: 16px; }
+    .cust:not([hidden]) { display: grid; grid-template-columns: 1fr 360px; gap: 24px; align-items: start; }
+    .cust .side-tag { background: var(--red-bg); color: var(--red-ink); }
+    .team { background: var(--slate-bg); border-radius: 16px; padding: 16px; }
+    .team .side-tag { background: var(--line); color: var(--text); }
+    .howto { background: var(--howto-bg); border: 1px solid var(--howto-line); border-radius: 10px; padding: 10px 12px; font-size: 14px; margin-bottom: 14px; }
+    .howto b { display: block; margin-bottom: 2px; }
+    .field { margin-bottom: 14px; }
+    .lbl, legend { font-weight: 600; font-size: 14px; margin-bottom: 6px; padding: 0; display: block; }
+    fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+    select { font: inherit; padding: 7px 10px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); color: var(--text); max-width: 100%; }
+    .facts { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; font-size: 14px; margin: 0; }
+    .facts dt { color: var(--text-2); } .facts dd { margin: 0; }
+
+    /* segmented control */
+    .seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+    .seg input { position: absolute; opacity: 0; pointer-events: none; }
+    .seg label { padding: 6px 12px; cursor: pointer; font-size: 14px; border-left: 1px solid var(--line); }
+    .seg label:first-of-type { border-left: 0; }
+    .seg input:checked + label { background: var(--slate); color: #fff; }
+    .cust .seg { border-color: var(--red-ink); }
+    .cust .seg label { border-left-color: var(--red-ink); color: var(--red-ink); font-weight: 600; }
+    .cust .seg input:checked + label { background: var(--red); color: #fff; }
+    .seg input:focus-visible + label { outline: 2px solid var(--red); outline-offset: -2px; }
+
+    /* phone mock */
+    .phone { border: 8px solid var(--frame); border-radius: 28px; overflow: hidden; background: var(--screen); box-shadow: 0 6px 20px rgba(0,0,0,.12); }
+    .bar { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: #fff; border-bottom: 1px solid #e6e6e6; }
+    .app-logo { height: 26px; width: auto; display: block; }
+    .bar .linkbtn { color: #b8323a; }
+    .screen { min-height: 480px; padding: 12px; display: flex; flex-direction: column; gap: 10px; font-size: 14px; }
+    .box { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+    .box h3 { margin: 0 0 4px; font-size: 16px; }
+    .alert { border-left: 4px solid var(--red); }
+    .refund { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .refund b { font-size: 18px; font-variant-numeric: tabular-nums; }
+    .bus { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; width: 100%; text-align: left; font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; cursor: pointer; }
+    .bus:hover { border-color: var(--red); }
+    .bus .t { font-weight: 700; font-size: 16px; }
+    .bus .p { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .bus .p.more { color: var(--amber); } .bus .p.less { color: var(--green); }
+    .bus .meta { grid-column: 1 / -1; color: var(--text-2); font-size: 13px; }
+    .badges { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+    .badge { font-size: 12px; font-weight: 600; border-radius: 4px; padding: 2px 6px; background: var(--slate-bg); color: var(--text); }
+    .badge.primo { background: var(--blue-bg); color: var(--blue); }
+    .badge.warn { background: var(--amber-bg); color: var(--amber); }
+    .badge.ok { background: var(--green-bg); color: var(--green); }
+    @media (prefers-reduced-motion: no-preference) { .pulse { animation: nudge 1.6s ease-in-out infinite; } }
+    @keyframes nudge { 0%, 100% { box-shadow: 0 0 0 0 rgba(216,78,85,.4); } 50% { box-shadow: 0 0 0 6px rgba(216,78,85,0); } }
+    .sum { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; font-variant-numeric: tabular-nums; margin: 8px 0; }
+    .sum .total { font-weight: 700; border-top: 1px solid var(--line); padding-top: 6px; }
+    .sum span:nth-child(even) { text-align: right; }
+    .wide { width: 100%; padding: 11px 12px; border-radius: 10px; }
+    .linkbtn { background: none; border: 0; padding: 0; color: var(--text-2); text-decoration: underline; cursor: pointer; font: inherit; font-size: 13px; }
+    .done { border-color: var(--green); } .done h3 { color: var(--green); }
+    .stuck { background: var(--red-bg); color: var(--red-ink); border-radius: 10px; padding: 10px 12px; font-size: 13px; }
+    .otp { border: 1px solid var(--line); border-radius: 8px; padding: 10px; color: var(--text-2); background: var(--screen); }
+
+    /* team view */
+    .team .panel { background: var(--panel); border: 1px solid var(--panel-line); border-radius: 10px; overflow: hidden; }
+    .team .panel + .panel { margin-top: 16px; }
+    .panel-bar { background: var(--slate); color: #fff; padding: 10px 18px; font-weight: 600; font-size: 14px; display: flex; justify-content: space-between; }
+    .panel-bar span { font-weight: 400; opacity: .75; }
+    .panel-body { padding: 18px; }
+    .src-note { margin: 0 0 14px; padding: 8px 10px; background: var(--amber-bg); color: var(--amber); border-radius: 6px; font-size: 13px; }
+    .controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 20px; margin-bottom: 16px; }
+    input[type=range] { width: 100%; accent-color: var(--text-2); }
+    .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .stat { padding: 12px 10px 12px 0; min-height: 78px; }
+    .stat + .stat { padding-left: 10px; border-left: 1px solid var(--line); }
+    .stat b { display: block; font-size: 24px; font-variant-numeric: tabular-nums; }
+    .stat span { font-size: 12.5px; color: var(--text-2); }
+    .compare { display: grid; gap: 6px; margin-top: 16px; font-size: 14px; }
+    .row { display: grid; grid-template-columns: 200px 1fr 56px; gap: 10px; align-items: center; }
+    .track { height: 10px; background: var(--track); border-radius: 5px; overflow: hidden; }
+    .fill { height: 100%; background: var(--text-2); } .fill.ok { background: var(--green); }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); }
+    th { color: var(--text-2); font-weight: 600; font-size: 13px; }
+    td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+    .tablewrap { overflow-x: auto; }
+    .verify p { margin: 0 0 8px; font-size: 14px; color: var(--text-2); }
+    .verify ul { margin: 0; padding-left: 18px; font-size: 14px; }
+    .verify li { margin-bottom: 4px; }
+    .verify a { color: var(--red-ink); font-weight: 600; }
+
+    dialog { background: var(--panel); color: var(--text); border: 0; border-radius: 10px; padding: 24px; width: min(440px, calc(100vw - 32px)); max-width: none; box-shadow: 0 8px 30px rgba(0,0,0,.2); }
     dialog dt { font-weight: 600; margin-top: 10px; } dialog dd { margin: 2px 0 0; color: var(--text-2); }
-    :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+    @media (max-width: 860px) {
+      .cust:not([hidden]) { grid-template-columns: 1fr; }
+      .controls { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 0; }
+      .stat, .stat + .stat { padding: 10px 8px; border-left: 0; border-top: 1px solid var(--line); }
+    }
+    @media (max-width: 600px) {
+      header { flex-wrap: wrap; } header h1 { flex-basis: 100%; } .theme { margin-right: auto; }
+      .flow-row { flex-direction: column; align-items: flex-start; gap: 4px; }
+      .viewswitch { gap: 8px; padding: 8px 12px; } .viewswitch .side { font-size: 14px; }
+      .row { grid-template-columns: 1fr 52px; } .row .track { grid-column: 1 / -1; grid-row: 2; }
+      .cust, .team { padding: 12px; }
+      .phone { border-width: 6px; }
+      .hide-sm { display: none; }
+    }
   </style>
   <script>
-    // Live site only (*.vercel.app): the data comes from /api/data and usage goes to PostHog. Locally and in
-    // ./check.sh the same numbers come from data.json and nothing is tracked.
+    // Live site only (*.vercel.app): usage goes to PostHog. Locally and in ./check.sh nothing is tracked.
     const live = location.hostname.endsWith(".vercel.app");
-    // loadData() → {fetched_at, views: {name: rows}}. Data projects show fetched_at as "Data last updated".
-    window.loadData = () => (live ? fetch("/api/data").then((r) => (r.ok ? r.json() : Promise.reject())) : Promise.reject())
-      .catch(() => fetch("data.json").then((r) => r.json()));
-    // track("step_done", {step: "..."}): events are screen_viewed, step_done and feature_used.
     window.track = () => {};
     if (live && "phc_tyJh4sL4Merm9C9ewi76XCGo4HarQcCXthbJfKyQY4tc".startsWith("phc_")) {
       const s = document.createElement("script");
@@ -40,36 +193,309 @@
       };
       document.head.append(s);
     }
+    // Theme before paint, so a light-theme visitor never sees a dark flash.
+    document.documentElement.dataset.theme = localStorage.getItem("theme") === "light" ? "light" : "dark";
   </script>
 </head>
 <body>
   <header>
     <h1>Cancelled bus rescue: one-tap rebooking before the passenger leaves</h1>
+    <span class="theme">Dark theme <button class="switch" id="themetoggle" role="switch" aria-checked="true" aria-label="Dark theme"><span class="knob"></span></button></span>
     <button class="btn" id="about">About</button>
   </header>
+
+  <section class="story" aria-label="The problem and the fix">
+    <div class="story-in">
+      <div class="flow-row">
+        <span class="flow-label">Today</span>
+        <ol class="flow">
+          <li>Operator cancels</li><li>Alert: refund started</li><li class="bad">Help needs an OTP login</li><li class="bad">Search again from Home</li><li class="bad">Leaves, books elsewhere</li>
+        </ol>
+      </div>
+      <div class="flow-row">
+        <span class="flow-label fix">Fix</span>
+        <ol class="flow">
+          <li>Operator cancels</li><li class="new">Rescue screen: 3 buses nearby</li><li>Refund applied to the new fare</li><li class="good">Rebooked within 2 hours</li>
+        </ol>
+      </div>
+      <p class="flow-note">First version: cancellations within 12 hours of departure, with at least 3 other buses that night.</p>
+    </div>
+  </section>
+
+  <div class="switchbar">
+    <div class="viewswitch">
+      <span class="side side-c on" data-view="cust">Customer view</span>
+      <button class="switch" id="viewtoggle" role="switch" aria-checked="false" aria-label="Show the redBus team view"><span class="knob"></span></button>
+      <span class="side side-t" data-view="team">redBus team view</span>
+    </div>
+  </div>
+  <p class="live"><span class="live-dot" aria-hidden="true"></span><b>Live prototype</b> <span id="live-hint">Tap a bus inside the phone to rebook.</span></p>
+
   <main>
-    <section class="panel" id="app">
-      <!-- The prototype: one screen, real inputs that recompute results from the data in this folder. -->
+    <section class="cust" id="cust" aria-labelledby="cust-title">
+      <div>
+        <span class="side-tag">Customer view</span>
+        <h2 id="cust-title">Your bus was cancelled by the operator</h2>
+        <div class="howto" id="howto"><b>How to try it</b><span id="howto-text"></span></div>
+        <div class="field">
+          <span class="lbl" id="mode-lbl">Version</span>
+          <div class="seg" role="radiogroup" aria-labelledby="mode-lbl">
+            <input type="radio" name="mode" id="m-today" value="today"><label for="m-today">Today's app</label>
+            <input type="radio" name="mode" id="m-new" value="new" checked><label for="m-new">With rescue</label>
+          </div>
+        </div>
+        <div class="field">
+          <label class="lbl" for="pick">Sample cancellation</label>
+          <select id="pick"></select>
+        </div>
+        <dl class="facts" id="facts"></dl>
+      </div>
+      <div class="phone">
+        <div class="bar"><img class="app-logo" src="logo.png" alt="redBus" width="40" height="26"><button class="linkbtn" id="restart">Start over</button></div>
+        <div class="screen" id="screen" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="team" id="team" aria-labelledby="rule-title" hidden>
+      <span class="side-tag">redBus team view</span>
+      <div class="panel">
+        <div class="panel-bar">Rescue rule and sizing <span>internal</span></div>
+        <div class="panel-body">
+          <h2 id="rule-title">Who sees the rescue screen, and how many it keeps</h2>
+          <p class="src-note" id="src-note">Synthetic sample, not redBus data. The rates are my assumptions.</p>
+          <div class="controls">
+            <fieldset>
+              <legend>Cancelled within</legend>
+              <div class="seg">
+                <input type="radio" name="win" id="w6" value="6"><label for="w6">6 h</label>
+                <input type="radio" name="win" id="w12" value="12" checked><label for="w12">12 h</label>
+                <input type="radio" name="win" id="w24" value="24"><label for="w24">24 h</label>
+                <input type="radio" name="win" id="w99" value="999"><label for="w99">Any</label>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>Other buses that night, at least</legend>
+              <div class="seg">
+                <input type="radio" name="alts" id="a1" value="1"><label for="a1">1</label>
+                <input type="radio" name="alts" id="a2" value="2"><label for="a2">2</label>
+                <input type="radio" name="alts" id="a3" value="3" checked><label for="a3">3</label>
+                <input type="radio" name="alts" id="a5" value="5"><label for="a5">5</label>
+              </div>
+            </fieldset>
+            <div>
+              <label class="lbl" for="take">Passengers who book a shown bus: <span id="take-v"></span></label>
+              <input type="range" id="take" min="10" max="80" step="5" value="40">
+            </div>
+          </div>
+          <div class="stats" id="stats"></div>
+          <div class="compare" id="compare"></div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-bar">Operator scorecard <span>internal</span></div>
+        <div class="panel-body">
+          <h2>Operators whose cancellations are rising get a warning badge</h2>
+          <div class="tablewrap"><table id="score"></table></div>
+          <p class="muted" style="margin:10px 0 0">Rising: the last 21 days run at 3% or more and at least twice the earlier rate.</p>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-bar">Check the numbers <span>source</span></div>
+        <div class="panel-body verify">
+          <p>redBus's real booking data is not public, so the departures and cancellations are simulated. These SQL queries count them.</p>
+          <ul>
+            <li><a href="https://github.com/Aditya2705gupta/redbus-cancelled-bus-rescue-one-tap-rebooking-b/blob/main/sql/queries.sql#L59-L80" target="_blank" rel="noopener">Rescue eligibility SQL</a> (alternatives per cancelled trip)</li>
+            <li><a href="https://github.com/Aditya2705gupta/redbus-cancelled-bus-rescue-one-tap-rebooking-b/blob/main/sql/queries.sql#L82-L99" target="_blank" rel="noopener">Rebooked within 2 hours today SQL</a> (the baseline)</li>
+            <li><a href="https://github.com/Aditya2705gupta/redbus-cancelled-bus-rescue-one-tap-rebooking-b/blob/main/sql/queries.sql#L26-L43" target="_blank" rel="noopener">Operator scorecard SQL</a> (rising flags)</li>
+            <li><a href="https://github.com/Aditya2705gupta/redbus-cancelled-bus-rescue-one-tap-rebooking-b/blob/main/sql/queries.sql#L15-L24" target="_blank" rel="noopener">Cancellations by notice SQL</a> (how late they land)</li>
+            <li><a href="https://github.com/Aditya2705gupta/redbus-cancelled-bus-rescue-one-tap-rebooking-b/blob/main/data/trips.csv" target="_blank" rel="noopener">trips.csv</a> (every departure) and <a href="https://github.com/Aditya2705gupta/redbus-cancelled-bus-rescue-one-tap-rebooking-b/blob/main/data/cancelled_bookings.csv" target="_blank" rel="noopener">cancelled_bookings.csv</a> (stranded passengers)</li>
+          </ul>
+        </div>
+      </div>
     </section>
   </main>
-  <footer>Independent prototype built for RedBus by Aditya Gupta. Not affiliated with RedBus. Synthetic data.</footer>
+  <footer>Independent prototype by Aditya Gupta. Not affiliated with redBus. The logo and colours belong to redBus and are used only to illustrate the idea; the screens are mock-ups. Synthetic data; operator names are placeholders.</footer>
 
   <dialog id="intro" aria-labelledby="intro-title">
-    <h2 id="intro-title" style="margin:0 0 4px;font-size:18px">Cancelled bus rescue: one-tap rebooking before the passenger leaves</h2>
+    <h2 id="intro-title" style="margin:0 0 4px;font-size:18px">Cancelled bus rescue</h2>
     <dl id="intro-body"></dl>
-    <form method="dialog" style="margin-top:16px"><button class="btn btn-blue">Try it</button></form>
+    <form method="dialog" style="margin-top:16px"><button class="btn btn-accent">Try it</button></form>
   </dialog>
   <script>
+    const $ = (id) => document.getElementById(id);
+    const inr = (v) => "₹" + Math.abs(Math.round(v)).toLocaleString("en-IN");
+    const fmt = (v, d = 0) => v.toLocaleString("en-IN", { minimumFractionDigits: d, maximumFractionDigits: d });
+    function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
     // Intro dialog from project.json (copied next to this page by check.sh); shown once per browser.
-    const intro = document.getElementById("intro");
+    const intro = $("intro");
     fetch("project.json").then((r) => r.json()).then(({ intro: i }) => {
       const rows = [["The problem", i.problem], ["Evidence", i.evidence], ["What this does", i.solution], ["Try first", i.tryFirst]];
-      document.getElementById("intro-body").innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd></dd>`).join("");
+      $("intro-body").innerHTML = rows.map(() => "<dt></dt><dd></dd>").join("");
+      document.querySelectorAll("#intro-body dt").forEach((dt, n) => (dt.textContent = rows[n][0]));
       document.querySelectorAll("#intro-body dd").forEach((dd, n) => (dd.textContent = rows[n][1]));
-      if (!localStorage.getItem("introSeen")) { intro.showModal(); localStorage.setItem("introSeen", "1"); }
+      if (!navigator.webdriver && !localStorage.getItem("introSeen")) { intro.showModal(); localStorage.setItem("introSeen", "1"); }
     }).catch(() => {});
-    document.getElementById("about").onclick = () => intro.showModal();
+    $("about").onclick = () => intro.showModal();
 
+    // ---- Customer view: the phone. State: mode (today/new), which sample, and the step inside it. ----
+    let D, ex, mode = "new", step = "start", chosen = null;
+
+    function priceText(diff) { return diff > 0 ? `${inr(diff)} more` : diff < 0 ? `${inr(diff)} less` : "Same price"; }
+
+    function render() {
+      const s = $("screen"); s.innerHTML = "";
+      let tip;
+      if (mode === "today") {
+        const a = el("div", "box alert");
+        a.append(el("h3", "", "Booking cancelled"), el("div", "", `Your ${ex.departure} bus from ${ex.boarding_area} has been cancelled by the operator. Refund has been initiated.`));
+        s.append(a);
+        if (step === "start") {
+          const b = el("button", "btn wide pulse", "Get help"); b.onclick = () => go("login"); s.append(b);
+          tip = "This is today's alert. Tap \"Get help\" to see what a stranded passenger meets next.";
+        } else {
+          const l = el("div", "box");
+          l.append(el("h3", "", "Log in to continue"), el("div", "otp", "Enter mobile number"), el("div", "muted", "We will send an OTP to verify."));
+          s.append(l, el("div", "stuck", `No other bus is offered. The ${ex.n_alts} buses with seats on this route tonight are not shown. The passenger has to log in, search again, and pay again before the refund lands.`));
+          tip = "Stuck: Help sits behind a login and no bus is offered. Switch to \"With rescue\" to see the fix.";
+        }
+      } else if (step === "start") {
+        const a = el("div", "box alert");
+        a.append(el("h3", "", `Your ${ex.departure} bus was cancelled by the operator`),
+          el("div", "muted", `${ex.route}, ${ex.date}, from ${ex.boarding_area}. Not your doing, so you get the full fare back.`));
+        const r = el("div", "refund"); r.append(el("span", "", "Full refund"), el("b", "", inr(ex.fare)));
+        a.append(r, el("div", "muted", "Use it on a bus below now, or get it back to your payment method."));
+        s.append(a, el("strong", "", `Buses leaving soon near ${ex.boarding_area}`));
+        ex.alts.forEach((b, i) => {
+          const c = el("button", "bus" + (i === 0 ? " pulse" : ""));
+          c.append(el("span", "t", `${b.departure}  ${b.operator}`), el("span", "p " + (b.price_diff > 0 ? "more" : b.price_diff < 0 ? "less" : ""), priceText(b.price_diff)));
+          c.append(el("span", "meta", `${b.boarding_area}, ${b.seat_type}, ${b.seats_left} seats left`));
+          const g = el("span", "badges");
+          if (b.same_area) g.append(el("span", "badge ok", "Same boarding area"));
+          if (b.primo) g.append(el("span", "badge primo", "Primo"));
+          g.append(el("span", "badge", `Rated ${b.rating.toFixed(1)}`), el("span", "badge", `${b.on_time_pct}% on time`));
+          if (b.rising) g.append(el("span", "badge warn", "Cancellations rising"));
+          c.append(g);
+          c.setAttribute("aria-label", `${b.departure} ${b.operator} from ${b.boarding_area}, ${priceText(b.price_diff)}`);
+          c.onclick = () => { chosen = b; track("step_done", { step: "bus_picked", rank: i + 1 }); go("confirm"); };
+          s.append(c);
+        });
+        const out = el("button", "linkbtn", "Just refund me"); out.onclick = () => go("refund"); s.append(out);
+        tip = "You are the passenger. Tap the top bus inside the phone. It is ranked first because it leaves from your boarding area.";
+      } else if (step === "confirm") {
+        const b = chosen, pay = b.fare - ex.fare;
+        const c = el("div", "box");
+        c.append(el("h3", "", `${b.departure} ${b.operator}`), el("div", "muted", `${b.boarding_area}, ${b.seat_type}`));
+        const sum = el("div", "sum");
+        sum.append(el("span", "", "New fare"), el("span", "", inr(b.fare)), el("span", "", "Refund from cancelled ticket"), el("span", "", "−" + inr(ex.fare)));
+        sum.append(el("span", "total", pay > 0 ? "You pay" : pay < 0 ? "Back to you" : "You pay"), el("span", "total", pay ? inr(pay) : "₹0"));
+        c.append(sum);
+        const ok = el("button", "btn btn-accent wide pulse", pay > 0 ? `Pay ${inr(pay)} and book` : "Book this bus");
+        ok.onclick = () => { track("feature_used", { feature: "rebooked", route: ex.route }); go("booked"); };
+        const back = el("button", "linkbtn", "Pick another bus"); back.onclick = () => go("start");
+        c.append(ok); s.append(c, back);
+        tip = pay > 0 ? `The refund is already counted. Only the ${inr(pay)} difference is left. Tap the red button to book.`
+          : "The refund covers this fare. Tap the red button to book.";
+      } else if (step === "booked") {
+        const b = chosen, pay = b.fare - ex.fare;
+        const c = el("div", "box done");
+        c.append(el("h3", "", "You're booked"), el("div", "", `${b.departure} ${b.operator} from ${b.boarding_area}. Your m-Ticket is in Bookings.`),
+          el("div", "muted", pay < 0 ? `${inr(pay)} goes back to your payment method.` : "No support call needed."));
+        s.append(c);
+        tip = "Done in two taps. Try another sample cancellation, or switch to \"Today's app\" to compare.";
+      } else {
+        const c = el("div", "box done");
+        c.append(el("h3", "", "Refund started"), el("div", "", `${inr(ex.fare)} goes back to your payment method.`));
+        s.append(c);
+        tip = "The passenger can still say no to a new bus. Tap \"Start over\" to rebook instead.";
+      }
+      $("howto-text").textContent = tip;
+    }
+    function go(next) { step = next; render(); }
+
+    function showExample(i) {
+      ex = D.examples[i]; step = "start"; chosen = null;
+      const f = [["Route", ex.route], ["Bus", `${ex.date}, ${ex.departure}, ${ex.seat_type}`], ["Boarding", ex.boarding_area],
+        ["Cancelled", `${fmt(ex.notice_h, 1)} h before departure`], ["Other buses", `${ex.n_alts} with seats that night`]];
+      $("facts").innerHTML = "";
+      f.forEach(([k, v]) => $("facts").append(el("dt", "", k), el("dd", "", v)));
+      render();
+    }
+    document.querySelectorAll("input[name=mode]").forEach((r) => r.onchange = () => {
+      mode = r.value; step = "start"; chosen = null; track("step_done", { step: `mode_${mode}` }); render();
+    });
+    $("restart").onclick = () => go("start");
+    $("pick").onchange = () => { showExample(+$("pick").value); track("step_done", { step: "sample_changed" }); };
+
+    // ---- One switch between the customer and the redBus team view; customer is the default. ----
+    function showView(which) {
+      const team = which === "team";
+      $("cust").hidden = team; $("team").hidden = !team;
+      $("viewtoggle").setAttribute("aria-checked", team);
+      document.querySelector(".side-c").classList.toggle("on", !team);
+      document.querySelector(".side-t").classList.toggle("on", team);
+      $("live-hint").textContent = team ? "Change the rule: the numbers below recompute." : "Tap a bus inside the phone to rebook.";
+      track("feature_used", { feature: "switch_view", view: which });
+    }
+    $("viewtoggle").onclick = () => showView($("team").hidden ? "team" : "cust");
+    document.querySelectorAll(".viewswitch .side").forEach((e) => (e.onclick = () => showView(e.dataset.view)));
+
+    // ---- Dark theme switch, remembered per browser; dark by default. ----
+    function setTheme(dark) {
+      document.documentElement.dataset.theme = dark ? "dark" : "light";
+      $("themetoggle").setAttribute("aria-checked", dark);
+      localStorage.setItem("theme", dark ? "dark" : "light");
+    }
+    $("themetoggle").onclick = () => setTheme(document.documentElement.dataset.theme !== "dark");
+    setTheme(document.documentElement.dataset.theme === "dark");
+
+    // ---- Team view: same formula as size() in rescue.py, re-applied to the cancelled trips in rescue.json. ----
+    function recompute() {
+      const win = +document.querySelector("input[name=win]:checked").value;
+      const minAlts = +document.querySelector("input[name=alts]:checked").value;
+      const take = $("take").value / 100;
+      $("take-v").textContent = `${$("take").value}%`;
+      let pax = 0, today = 0, rescued = 0;
+      for (const [notice, nAlts, p, reb, seats] of D.cells) {
+        if (notice > win || nAlts < minAlts) continue;
+        pax += p; today += reb; rescued += Math.max(reb, Math.min(p * take, seats));
+      }
+      const S = D.summary, tr = pax ? 100 * today / pax : 0, rr = pax ? 100 * rescued / pax : 0;
+      const perYear = (rescued - today) / S.tickets_sold * D.rule.tickets_fy26;
+      const stats = [
+        [`${fmt(100 * pax / S.stranded, 0)}%`, `of ${fmt(S.stranded)} stranded passengers see the rescue screen`],
+        [`${fmt(tr, 1)}%`, "rebooked on redBus within 2 hours today"],
+        [`${fmt(rr, 1)}%`, "rebooked within 2 hours with the rescue screen"],
+        [perYear >= 1e5 ? `${fmt(perYear / 1e5, 1)} lakh` : fmt(perYear), "tickets a year kept at 141.5 M tickets"],
+      ];
+      $("stats").innerHTML = "";
+      stats.forEach(([v, k]) => { const d = el("div", "stat"); d.append(el("b", "", v), el("span", "", k)); $("stats").append(d); });
+      $("compare").innerHTML = "";
+      [["Today, eligible passengers", tr, ""], ["With rescue screen", rr, "ok"]].forEach(([k, v, c]) => {
+        const r = el("div", "row"), t = el("div", "track"), f = el("div", "fill " + c);
+        f.style.width = `${v}%`; t.append(f); r.append(el("span", "", k), t, el("span", "num", `${fmt(v, 1)}%`)); $("compare").append(r);
+      });
+      track("step_done", { step: "rule_changed" });
+    }
+
+    fetch("rescue.json").then((r) => r.json()).then((d) => {
+      D = d;
+      D.examples.forEach((e, i) => $("pick").append(new Option(`${e.route}, ${e.departure} bus`, i)));
+      const first = Math.max(0, D.examples.findIndex((e) => e.route === "Delhi - Jaipur"));  // the case README and deck walk through
+      $("pick").value = first; showExample(first);
+      const S = d.summary;
+      $("src-note").textContent = `Synthetic sample, not redBus data: ${fmt(S.trips)} departures on 5 routes over 8 weeks, ${S.cancelled_trips} cancelled by the operator. Cancellation and rebooking rates are my assumptions. Seats left on the other buses cap the gain.`;
+      const pct = (v) => `${fmt(100 * v, 1)}%`;
+      $("score").innerHTML = "<thead><tr><th>Operator</th><th class=n>Trips</th><th class=n>Cancelled</th><th class='n hide-sm'>Earlier</th><th class=n>Last 21 days</th><th>Flag</th></tr></thead><tbody></tbody>";
+      d.scorecard.forEach((o) => {
+        const tr = el("tr");
+        tr.append(el("td", "", o.operator), el("td", "n", o.trips), el("td", "n", o.cancelled), el("td", "n hide-sm", pct(o.rate_before)), el("td", "n", pct(o.rate_recent)));
+        const f = el("td"); if (o.rising) f.append(el("span", "badge warn", "Rising")); tr.append(f);
+        $("score").tBodies[0].append(tr);
+      });
+      document.querySelectorAll(".team input").forEach((i) => (i.oninput = recompute));
+      recompute();
+    });
   </script>
 </body>
 </html>

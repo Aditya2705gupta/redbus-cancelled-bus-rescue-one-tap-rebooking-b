@@ -1,0 +1,28 @@
+{
+  "track": "product",
+  "teardown": "phone",
+  "dataSource": {
+    "kind": "synthetic",
+    "urls": [],
+    "why": "redBus booking and cancellation data is not public. 5,712 synthetic departures on 5 routes over 8 weeks, shaped to the teardown (fares, Primo, ratings) and review themes; rates are assumptions."
+  },
+  "title": "Keep stranded passengers on redBus when the operator cancels late",
+  "summary": "Late operator cancellations are redBus's loudest complaint, and today the passenger gets a refund alert and a login wall. I built a rescue screen that shows the refund and 3 ranked nearby buses with one-tap rebooking. In a synthetic sample, rebooking within 2 hours rises from 11.0% to 39.8% at an assumed 40% take-up.",
+  "pitch": "When an operator cancels late, redBus today sends a refund alert and a login wall. My one-screen rescue offers 3 ranked nearby buses with the refund applied; in a synthetic sample, 2-hour rebooking goes from 11.0% to 39.8%.",
+  "headlineMetric": "Rebooked on redBus within 2 hours of a late cancellation: 11.0% → 39.8% (synthetic sample, 40% take-up assumed)",
+  "skills": [
+    "SQL",
+    "Python",
+    "Product thinking",
+    "Customer empathy",
+    "A/B test design",
+    "Business analysis",
+    "Prototyping"
+  ],
+  "intro": {
+    "problem": "When an operator cancels a bus a few hours before departure, the passenger gets a refund alert, but no other bus is offered and Help sits behind an OTP login.",
+    "evidence": "Last-minute operator cancellations are the top complaint theme in redBus reviews, and the phone walk-through found nothing in the app about what happens when the operator cancels.",
+    "solution": "One rescue screen: what happened, the refund, and 3 ranked buses from the same boarding area, with the refund applied to the new fare.",
+    "tryFirst": "Tap the top bus inside the phone, then the red button to book it."
+  }
+}
