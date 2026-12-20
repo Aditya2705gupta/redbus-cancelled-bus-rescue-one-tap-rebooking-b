@@ -104,17 +104,22 @@ alternatives and seats as `rescue_eligibility` for every cancelled trip, and the
 ## Walkthrough
 
 1. Open the prototype. The flowchart at the top shows today's path and the fix. "Customer view" and "With
-   rescue" are on.
+   rescue" are on. "Guide me" walks through the steps below.
 2. The phone shows the Delhi to Jaipur 21:30 bus cancelled 1.7 hours before departure, the full refund of ₹841,
    and 3 buses: 21:00 from Anand Vihar (₹97 more), 21:30 from Anand Vihar (₹389 less), 23:15 from Kashmere Gate.
 3. Tap the top bus. The sheet shows the new fare, the refund taken off and "You pay ₹97". Tap "Pay ₹97 and book":
-   you're booked.
-4. Switch "Version" to "Today's app": the alert says the refund has started, and "Get help" leads to a login wall.
-5. Pick another sample cancellation (one per route). Some alternatives are cheaper, so the sheet shows money back.
-6. Flip the switch to "redBus team view". Change "Cancelled within" (6, 12, 24 hours, any), "Other buses that
-   night" (1, 2, 3, 5) and the take-up slider: the share eligible, both rebooking rates and the tickets a year
-   recompute. Below, the operator scorecard shows the 3 rising operators, and "Check the numbers" links each
-   number to its SQL lines and CSV.
+   after "Holding your seat", you're booked.
+4. Switch "App version" to "Today's app": the alert says the refund has started, and "Get help" leads to a login wall.
+5. Pick another cancelled trip from the sample. Some alternatives are cheaper, so the sheet shows money back.
+6. Flip the switch to "redBus team view". Change "Operator cancelled within" (6, 12, 24 hours, any), "Other buses
+   with seats" (1, 2, 3, 5) and the take-up slider: the share who see the screen, both rebooking rates, the
+   tickets a year and the chart by notice recompute. The operator table sorts by any column and flags the 3
+   rising operators.
+7. "Cancelled departures" lists all 67 cancelled trips. Search by route or operator, filter by route or to
+   eligible trips only, sort any column, and open a row to see the 3 buses the rescue screen would rank.
+   "Check the numbers" links each number to its SQL lines and CSV.
+
+The design notes (references, design system, states) are in [design/DESIGN.md](design/DESIGN.md).
 
 ## Tested with
 

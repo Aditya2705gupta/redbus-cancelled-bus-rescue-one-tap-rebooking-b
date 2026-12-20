@@ -131,6 +131,29 @@ def examples(d, sc, t):
     return out
 
 
+def trip_rows(d, sc, t):
+    """Every cancelled trip with its operator, time and top 3 alternatives, for the team view's drill-down table."""
+    trips = d["trips"].set_index("trip_id", drop=False)
+    ops = sc.set_index("operator_id")
+    out = []
+    for _, r in t.sort_values("trip_id").iterrows():
+        trip = trips.loc[r["trip_id"]]
+        alts = alternatives(trip, d["trips"], sc).head(3)
+        out.append({
+            "trip_id": int(trip["trip_id"]), "route": trip["route"], "operator": ops.loc[trip["operator_id"], "operator"],
+            "date": trip["service_date"].strftime("%Y-%m-%d"), "departure": trip["departure"].strftime("%H:%M"),
+            "boarding_area": trip["boarding_area"], "seat_type": trip["seat_type"], "fare": int(trip["fare"]),
+            "notice_h": float(r["notice_h"]), "n_alts": int(r["n_alts"]), "seats_alts": int(r["seats_alts"]),
+            "passengers": int(r["passengers"]), "rebooked_today": int(r["rebooked_today"]),
+            "alts": [{"operator": a["operator"], "departure": a["departure"].strftime("%H:%M"),
+                      "boarding_area": a["boarding_area"], "seat_type": a["seat_type"], "fare": int(a["fare"]),
+                      "price_diff": int(a["price_diff"]), "seats_left": int(a["seats_left"]),
+                      "rating": float(a["rating"]), "on_time_pct": int(a["on_time_pct"]), "rising": bool(a["rising"]),
+                      "same_area": bool(a["same_area"])} for _, a in alts.iterrows()],
+        })
+    return out
+
+
 def main():
     d = load()
     sc = operator_scorecard(d["trips"], d["operators"])
@@ -156,6 +179,7 @@ def main():
         "scorecard": sc[sc["cancelled"] > 0].sort_values(["rate_recent", "rate"], ascending=False).head(8)[
             ["operator", "trips", "cancelled", "rate", "rate_before", "rate_recent", "rising"]].to_dict("records"),
         "examples": examples(d, sc, t),
+        "trips": trip_rows(d, sc, t),
     }
     (ROOT / "app" / "rescue.json").write_text(json.dumps(out, default=lambda v: v.item() if hasattr(v, "item") else str(v)))
     print(f"{s['trips']} departures, {s['cancelled_trips']} cancelled by the operator, {s['stranded']} passengers stranded "
