@@ -19,14 +19,24 @@ footer.
 
 ## Design system
 
-- **Type:** system sans (`-apple-system, Segoe UI, Roboto`). Sizes 12, 13, 14, 16 and 20 px. Every number uses
-  tabular figures. One weight for headings (600), and no headings bigger than 20 px.
-- **Spacing:** 4 px grid (4, 8, 12, 16, 24, 32).
-- **Radius:** 4 px for controls and tables, 6 px for panels. The phone uses the app's own 12 px cards and pill buttons.
-- **Colour, page shell:** neutral greys in dark (default) and light themes. One accent, redBus red
-  (`#d63b45`), is used for the primary action only. Status colours: green for positive, amber for warning,
-  red for negative.
+Two directions were built and compared side by side (A: neutral grey ops console; B: timetable). B was chosen
+(21 Dec 2026); A is in git history (commit before "Make design B the page").
+
+- **Direction:** a bus timetable. Ruled sections with a heavy top line instead of boxed cards, small uppercase
+  labels, warm paper and ink rather than grey.
+- **Type:** IBM Plex Sans for text, IBM Plex Mono for times and counts (like a departure board). Sizes 11, 12,
+  13, 14, 16 and 18 px. One weight for headings (600).
+- **Spacing:** 4 px grid (4, 8, 12, 16, 24, 40).
+- **Radius:** 2 px for controls. The phone keeps the app's own 12 px cards and pill buttons.
+- **Colour, page shell:** paper `#f5f2ec` and ink `#1c1b19` in light; near-black `#0f0f0e` in dark (default).
+  One accent, redBus red (`#d63b45`), for the primary action and the active sort. Status colours: green for
+  positive, amber for warning, red for negative.
 - **Colour, phone:** always light, like the real app, whatever the page theme.
+- **Flowchart:** two routes drawn as stops on a line. Failing stops are red, the new step is a filled ink stop,
+  the outcome a filled green stop.
+- **Layout:** customer view puts the phone first and the trip as a ticket stub beside it. Team view keeps the
+  rule and its 4 numbers in a sticky sidebar, so they stay in sight while the trips table, the main column,
+  changes underneath.
 - **Charts:** grey = today, green = what the rescue adds, track = not rebooked. Labels are on the bars.
 - **Motion:** one gentle pulse on the next action, and none at all with reduced motion.
 
@@ -43,6 +53,6 @@ footer.
 
 - **Bus cards:** they read like the app's results list: time first, then operator, seats left and a rating chip.
 - **Rebook sheet:** it follows the cancel-flow pattern of status, line items and one pill.
-- **Team view:** it is an ops table, not a tile dashboard. It has search, a route filter, sortable columns and
+- **Team view:** it is an ops table, not a tile dashboard; the sidebar holds the rule, the table is the page. It has search, a route filter, sortable columns and
   expandable rows showing the 3 ranked buses per cancelled trip. Above it sits a compact rule bar, and one
   chart that answers "where does the rescue add rebookings".
