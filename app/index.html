@@ -43,6 +43,9 @@
     .btn:hover { background: var(--surface-2); }
     .btn-accent { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
     .btn-accent:hover { background: var(--accent); filter: brightness(1.06); }
+    .ab { display: inline-flex; font-size: 12px; border: 1px solid var(--line-strong); border-radius: 4px; overflow: hidden; }
+    .ab a { padding: 4px 8px; color: var(--text-2); text-decoration: none; }
+    .ab a[aria-current] { background: var(--text); color: var(--bg); font-weight: 600; }
     .linkbtn { background: none; border: 0; padding: 0; color: var(--text-2); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; font-size: 13px; }
 
     /* Switches */
@@ -252,6 +255,7 @@
       <h1>Cancelled-bus rescue</h1>
       <span class="sub">Product prototype for redBus · synthetic data</span>
       <div class="actions">
+        <nav class="ab" aria-label="Design version"><a href="./" aria-current="page">Design A</a><a href="b.html">Design B</a></nav>
         <button class="btn btn-accent" id="g-start">Guide me</button>
         <button class="btn" id="about">About</button>
         <span class="theme">Dark theme <button class="switch" id="themetoggle" role="switch" aria-checked="true" aria-label="Dark theme"><span class="knob"></span></button></span>
