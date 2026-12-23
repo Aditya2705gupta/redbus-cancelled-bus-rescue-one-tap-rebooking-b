@@ -84,7 +84,7 @@
     .flow { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; row-gap: 12px; }
     .flow li { position: relative; padding: 30px 12px 0 0; font-size: 12px; line-height: 16px; font-weight: 500; flex: 1 1 0; min-width: 88px; max-width: 150px; }
     .flow li::before { content: ""; position: absolute; top: 0; left: 0; width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--line-strong); background: var(--surface); z-index: 1; box-sizing: border-box; }
-    .flow li::after { content: ""; position: absolute; top: 11px; left: 30px; right: 6px; height: 2px; border-radius: 1px; background: var(--line-strong); }
+    .flow li::after, .flow li + li::after { content: ""; position: absolute; top: 11px; left: 30px; right: 6px; width: auto; height: 2px; border: 0; border-radius: 1px; background: var(--line-strong); }
     .flow li:last-child::after { display: none; }
     .flow li.bad { color: var(--neg); } .flow li.bad::before { border-color: var(--neg); background: var(--accent-soft); }
     .flow li.bad::after { background: var(--neg); opacity: .5; }
