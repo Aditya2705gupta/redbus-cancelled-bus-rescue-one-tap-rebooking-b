@@ -19,26 +19,25 @@ footer.
 
 ## Design system
 
-Two directions were built and compared side by side (A: neutral grey ops console; B: timetable). B was chosen
-(21 Dec 2026); A is in git history (commit before "Make design B the page").
+Restyled on 24 Dec 2026 to the Hub design master (`figma-bridge/master`, the Figma file pages "00 Foundations",
+"01 Components" and "02 Templates"). The master is built on the core tokens of Astryx, Meta's design system.
+The earlier timetable direction B, from 21 Dec, is still in git history.
 
-- **Direction:** a bus timetable. Ruled sections with a heavy top line instead of boxed cards, small uppercase
-  labels, warm paper and ink rather than grey.
-- **Type:** IBM Plex Sans for text, IBM Plex Mono for times and counts (like a departure board). Sizes 11, 12,
-  13, 14, 16 and 18 px. One weight for headings (600).
-- **Spacing:** 4 px grid (4, 8, 12, 16, 24, 40).
-- **Radius:** 2 px for controls. The phone keeps the app's own 12 px cards and pill buttons.
-- **Colour, page shell:** paper `#f5f2ec` and ink `#1c1b19` in light; near-black `#0f0f0e` in dark (default).
-  One accent, redBus red (`#d63b45`), for the primary action and the active sort. Status colours: green for
-  positive, amber for warning, red for negative.
-- **Colour, phone:** always light, like the real app, whatever the page theme.
-- **Flowchart:** two routes drawn as stops on a line. Failing stops are red, the new step is a filled ink stop,
-  the outcome a filled green stop.
-- **Layout:** customer view puts the phone first and the trip as a ticket stub beside it. Team view keeps the
-  rule and its 4 numbers in a sticky sidebar, so they stay in sight while the trips table, the main column,
-  changes underneath.
-- **Charts:** grey = today, green = what the rescue adds, track = not rebooked. Labels are on the bars.
-- **Motion:** one gentle pulse on the next action, and none at all with reduced motion.
+- **Theme:** light by default. Dark is still there behind the theme switch, and the choice is remembered.
+- **Stage band:** one dark band (`#0a1317`) at the top of the page, the only dark surface in light mode. It holds
+  the headline, the main number (39.8% rebooked within 2 hours) and the flowchart, which sits in a white card.
+- **Type:** Figtree, at 12, 14, 17, 20, 24, 29 and 42 px (Astryx's 14 × 1.2 scale). Labels are in sentence
+  case, not uppercase.
+- **Colour:** the page `#f1f4f7`, surfaces white, text `#0a1317` and `#445564`. The accent is redBus red
+  `#d63b45`, and `#ff8a93` on the stage. Status colours are Astryx's success, warning and error.
+- **Depth:** set by stacking, as Astryx does it. Flat cards get a border, raised content gets the low or medium
+  shadow, the phone gets a device shadow.
+- **Radius and controls:** radii are 8, 12 and 16 px; buttons are 36 px tall.
+- **Phone:** always light, like the real app, and unchanged from before.
+- **Layout:** no element overlaps another. The customer view puts the phone first, and the team view keeps the
+  sidebar and the table.
+- **Charts:** grey is today, green is what the rescue adds, the track is not rebooked. Labels sit on the bars.
+- **Motion:** one gentle pulse on the next action, and none with reduced motion.
 
 ## States covered
 
